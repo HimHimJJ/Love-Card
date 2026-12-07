@@ -3,39 +3,39 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>謙謙與叮叮 <3 </title>
+    <title>謙謙與叮叮</title>
     <style>
-        /* 清除預設邊距，確保無縫連接 */
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
         body {
-            background-color: #fff0f5; /* 淺粉紅底色，防止圖片載入前白屏 */
-            overflow-x: hidden; /* 防止左右晃動 */
+            background-color: #fff0f5;
+            overflow-x: hidden;
         }
-        /* 圖片容器 */
         .gallery {
             display: flex;
             flex-direction: column;
             width: 100%;
-            max-width: 600px; /* 若用電腦看也不會過度放大 */
+            max-width: 600px;
             margin: 0 auto;
         }
-        /* 圖片設定：自動調整寬度、消除底部微小縫隙 */
         .gallery img {
             width: 100%;
             height: auto;
             display: block; 
         }
-        /* 愛心飄落特效 */
+
+        /* 修正版：半透明粉紅色愛心（強制純文字渲染，避免變成手機 Emoji） */
         .heart {
             position: fixed;
             top: -10vh;
-            color: rgba(255, 105, 180, 0.55); /* 半透明粉紅色 */
+            color: #ff69b4; /* 亮粉紅色 */
+            opacity: 0.55;  /* 整體半透明度 (0.1 ~ 1.0 可自行調整) */
+            font-family: Arial, sans-serif;
             user-select: none;
-            pointer-events: none; /* 重要：讓手指可以直接穿透愛心滑動網頁 */
+            pointer-events: none;
             z-index: 9999;
             animation: fall linear forwards;
         }
@@ -47,49 +47,116 @@
                 transform: translateY(115vh) rotate(360deg);
             }
         }
+
+        /* 右上角音樂播放按鈕樣式 */
+        #music-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background-color: rgba(255, 105, 180, 0.75);
+            color: white;
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 10000;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+        /* 音樂播放時的旋轉動畫 */
+        .spin {
+            animation: rotateMusic 4s linear infinite;
+        }
+        @keyframes rotateMusic {
+            100% { transform: rotate(360deg); }
+        }
     </style>
 </head>
 <body>
 
-    <!-- 圖片區：請按順序修改或增加你的圖片檔名 -->
+    <!-- 背景音樂播放器 -->
+    <audio id="bgm" src="bgm.mp3" loop preload="auto"></audio>
+    <button id="music-btn" aria-label="播放音樂">🎵</button>
+
+    <!-- 圖片區：請按你的實際圖片數量與檔名修改 -->
     <div class="gallery">
-        <img src="1.jpg" alt="照片1">
-        <img src="2.jpg" alt="照片2">
-        <img src="3.jpg" alt="照片3">
-        <img src="4.jpg" alt="照片4">
-        <img src="5.jpg" alt="照片5">
-        <img src="6.jpg" alt="照片6">
-        <img src="7.jpg" alt="照片7">
+        <img src="1.jpg" alt="p1">
+        <img src="2.jpg" alt="p2">
+        <img src="3.jpg" alt="p3">
+        <img src="4.jpg" alt="p4">
+        <img src="5.jpg" alt="p5">
+        <img src="6.jpg" alt="p6">
+        <img src="7.jpg" alt="p7">
+        <img src="8.jpg" alt="p8">
+        <img src="9.jpg" alt="p9">
     </div>
 
     <script>
-        // 產生飄落愛心的程式
+        // 1. 產生半透明粉紅愛心
         function createHeart() {
             const heart = document.createElement('div');
             heart.classList.add('heart');
-            heart.innerHTML = '❤';
+            // 使用 \u2665\uFE0E 強制手機以純文字顯示粉紅色，不轉成系統紅色 Emoji
+            heart.innerHTML = '&#9829;&#xFE0E;'; 
             
-            // 隨機水平位置 (0 ~ 100vw)
             heart.style.left = Math.random() * 100 + 'vw';
-            
-            // 隨機愛心大小 (14px ~ 30px)
-            const size = Math.random() * 16 + 14;
+            const size = Math.random() * 16 + 16;
             heart.style.fontSize = size + 'px';
             
-            // 隨機飄落速度 (4秒 ~ 8秒)
             const duration = Math.random() * 4 + 4;
             heart.style.animationDuration = duration + 's';
             
             document.body.appendChild(heart);
             
-            // 動畫結束後移除元素，避免手機卡頓
             setTimeout(() => {
                 heart.remove();
             }, duration * 1000);
         }
-
-        // 每 350 毫秒產生一顆新愛心
         setInterval(createHeart, 350);
+
+        // 2. 背景音樂控制邏輯
+        const bgm = document.getElementById('bgm');
+        const musicBtn = document.getElementById('music-btn');
+        let isPlaying = false;
+
+        function toggleMusic() {
+            if (isPlaying) {
+                bgm.pause();
+                musicBtn.classList.remove('spin');
+                isPlaying = false;
+            } else {
+                bgm.play().then(() => {
+                    musicBtn.classList.add('spin');
+                    isPlaying = true;
+                }).catch(err => {
+                    console.log('等待用戶互動後播放');
+                });
+            }
+        }
+
+        // 點擊右上角按鈕切換播放/暫停
+        musicBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleMusic();
+        });
+
+        // 貼心設計：只要對方一打開網頁並觸碰或滑動螢幕任何地方，就自動開始播音樂
+        function autoPlayOnFirstTouch() {
+            if (!isPlaying) {
+                bgm.play().then(() => {
+                    musicBtn.classList.add('spin');
+                    isPlaying = true;
+                }).catch(() => {});
+            }
+            document.removeEventListener('touchstart', autoPlayOnFirstTouch);
+            document.removeEventListener('click', autoPlayOnFirstTouch);
+        }
+        document.addEventListener('touchstart', autoPlayOnFirstTouch);
+        document.addEventListener('click', autoPlayOnFirstTouch);
     </script>
 </body>
 </html>
